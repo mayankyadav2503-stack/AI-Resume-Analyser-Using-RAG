@@ -1,7 +1,15 @@
+import re
+
+
 def retrieve_documents(vector_db, query):
+    query_terms = [term.lower() for term in re.findall(r"\w+", query)]
+    scored_chunks = []
 
-    retriever = vector_db.as_retriever(search_type = "similarity", search_kwargs = {"k": 5})
+    for chunk in vector_db:
+        text = chunk.page_content.lower()
+        score = sum(1 for term in query_terms if term in text)
+        if score > 0:
+            scored_chunks.append((score, chunk))
 
-    docs = retriever.get_relevant_documents(query)
-
-    return docs
+    scored_chunks.sort(reverse=True)
+    return [chunk for _, chunk in scored_chunks[:5]]

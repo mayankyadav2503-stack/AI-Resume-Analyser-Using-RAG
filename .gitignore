@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.vscode/
+Lib/
+Scripts/
+share/
+etc/
+*.pdf
+*.pkl
+*.db
+.venv/
+env/

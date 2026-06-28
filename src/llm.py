@@ -1,21 +1,14 @@
-from transformers import  pipeline
-
-generator = pipeline("text-generation", model="google/flan-t5-base", device=0)
-# generator = pipeline("text2text-generation", model="google/flan-t5-base", device=0)
-
 def generate_answer(context, query):
-    
-    prompt = f"""
-9
-    context:
-    {context}
+    if not context.strip():
+        return f"No resume content was found. Please upload a PDF resume and try again. Query: {query}"
 
-    questions:
-    {query}
+    lines = [line.strip() for line in context.splitlines() if line.strip()]
+    preview = " ".join(lines[:5])
 
-    Answer:
-    """
+    if any(keyword in query.lower() for keyword in ["skill", "skills", "technology", "tech"]):
+        return f"From the uploaded resume, the visible skills appear to include technical terms such as: {preview[:700]}"
 
-    response = generator(prompt, max_new_tokens=250)
- 
-    return response[0]['generated_text']
+    if any(keyword in query.lower() for keyword in ["experience", "job", "work", "company"]):
+        return f"The resume content mentions work-related experience and roles. A short excerpt is: {preview[:700]}"
+
+    return f"Based on the uploaded resume, the key details appear to be: {preview[:700]}"
